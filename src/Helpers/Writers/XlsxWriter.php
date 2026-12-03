@@ -44,6 +44,8 @@ final class XlsxWriter implements Writer
             throw ExportException::storageWriteFailed($e->getMessage());
         }
 
+        // A number cell is written as PHP prints the float: the shortest form that reads back the same, not `precision` digits.
+        $precision = ini_set('precision', '-1');
         try {
             $header = $this->headerStyle();
             $writer->addRow(new Row(array_map(fn (string $heading): StringCell => new StringCell($heading, $header), $headings)));
@@ -62,6 +64,7 @@ final class XlsxWriter implements Writer
                 $count++;
             }
         } finally {
+            ini_set('precision', (string) $precision);
             $writer->close();
         }
 
