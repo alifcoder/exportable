@@ -53,19 +53,17 @@ final readonly class TypedValue
     /** Makes a number cell, of the declared type or (none) whole or decimal by the value. Text or a number that is too long stays as exact text. */
     private static function number(?FieldType $type, mixed $value): self
     {
-        // A float is kept to the 15 significant digits Excel holds: `(string)` would cut it to PHP's `precision` (14 by default).
-        $float = is_float($value) && is_finite($value);
-        $text = $float ? sprintf('%.15G', $value) : (string) $value;
         $isNumber = (is_int($value) || is_float($value) || (is_string($value) && is_numeric($value)))
-            && self::digits($text) <= self::MAX_SAFE_DIGITS;
+            && self::digits((string) $value) <= self::MAX_SAFE_DIGITS;
 
         if (! $isNumber) {
-            return new self(FieldType::String, $text);
+            // A float prints with 14 digits by default; its shortest exact form keeps the digits it really has.
+            return new self(FieldType::String, is_float($value) && is_finite($value) ? var_export($value, true) : (string) $value);
         }
 
-        $number = $float ? (float) $text : $value + 0;
+        $number = $value + 0;
 
-        return new self($type ?? (is_int($number) ? FieldType::Integer : FieldType::Decimal), $number, $float ? $text : $value);
+        return new self($type ?? (is_int($number) ? FieldType::Integer : FieldType::Decimal), $number, $value);
     }
 
     /** Makes a true/false cell from `true`, `false`, `1`, `0` and their text forms. Anything else stays as text. */

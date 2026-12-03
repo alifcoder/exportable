@@ -28,6 +28,8 @@ final class CsvWriter implements Writer
         $delimiter = $this->style->csvDelimiter();
         $enclosure = $this->style->csvEnclosure();
         $lineEnding = $this->style->csvLineEnding();
+        // A float prints with PHP's `precision` (14 by default); 15 keeps every digit Excel holds.
+        $precision = ini_set('precision', '15');
 
         try {
             if ($this->style->csvBom()) {
@@ -46,6 +48,7 @@ final class CsvWriter implements Writer
 
             return $count;
         } finally {
+            ini_set('precision', (string) $precision);
             fclose($file);
         }
     }

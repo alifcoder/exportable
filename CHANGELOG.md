@@ -16,7 +16,7 @@ Breaking:
 
 Fixed:
 
-- A float with 15 significant digits (`1234567890123.45`) is no longer cut to 14 in csv and xlsx files: PHP's `precision` (14 by default) no longer decides the written digits; a float keeps the 15 significant digits Excel holds.
+- A float with 15 significant digits (`1234567890123.45`) is no longer cut to 14 in csv and xlsx files: both writers print floats with `precision` 15 (the digits Excel holds) and restore the setting afterwards.
 - A text over 32,767 characters no longer fails an xlsx export with `export_failed`: it is cut at Excel's limit.
 - U+FFFE and U+FFFF in a value are dropped from xlsx text: they made the file corrupt for Excel.
 - A float over 15 digits is written as its exact text (`1.2345678901234567E+19`), not rounded to 14 digits.
