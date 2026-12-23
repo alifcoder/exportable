@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+Fixed:
+
+- A decimal padded to its scale (`12050.000000000000000`) in a number column is a number in xlsx, not text: the zeros ending a fraction no longer count towards the 15 digits. CSV writes it without them (`12050`, and `5.250000` as `5.25`).
+
 Added:
 
 - Cancel: `Helpers\ExportCancellation::cancel($id)`. The job stops when it starts, before every chunk and around the upload, deletes what it stored and finishes with `errorCode` `cancelled` (`ExportException::cancelled()`).
