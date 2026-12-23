@@ -20,7 +20,7 @@ final readonly class TypedValue
     /** Excel keeps about 15 significant digits; longer numbers are written as exact text. */
     private const int MAX_SAFE_DIGITS = 15;
 
-    /** @param mixed $raw The value as given: csv writes a number exactly as it came (`5.250000`, `1.5e3`). */
+    /** @param mixed $raw The value as given: csv writes a number as it came (`1.5e3`), less the zeros ending its fraction. */
     private function __construct(public FieldType $type, public mixed $value, public mixed $raw = null) {}
 
     /** Gives a value its type: the column's declared type or, when there is none, the type of the value itself. */
@@ -53,6 +53,11 @@ final readonly class TypedValue
     /** Makes a number cell, of the declared type or (none) whole or decimal by the value. Text or a number that is too long stays as exact text. */
     private static function number(?FieldType $type, mixed $value): self
     {
+        // A database decimal comes padded to its scale (`12050.000000000000000`); those zeros lose nothing.
+        if (is_string($value) && is_numeric($value)) {
+            $value = (string) preg_replace(['/(\.\d*?)0+$/', '/\.$/'], ['$1', ''], $value);
+        }
+
         $isNumber = (is_int($value) || is_float($value) || (is_string($value) && is_numeric($value)))
             && self::digits((string) $value) <= self::MAX_SAFE_DIGITS;
 

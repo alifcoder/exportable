@@ -36,6 +36,11 @@
     }
   },
   "config": {
+    "audit": {
+      "ignore": {
+        "PKSA-fzw3-cjhk-3239": "openspout readers only; this package only writes. No 4.x fix: drop after moving to openspout 5."
+      }
+    },
     "sort-packages": true
   },
   "minimum-stability": "stable",
